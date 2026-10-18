@@ -5,6 +5,19 @@ extra recitation-course solutions for ENGR 151. The files are learning examples
 rather than a single application or installable package: open and run scripts
 individually, and use the accompanying text files and PDFs where relevant.
 
+This directory is organized by course topic so you can move from lecture notes,
+to labs, to review problems in a straightforward order. Each script is meant to
+be run from its own folder, with the nearby input/output files kept in the same
+Current Folder as MATLAB expects.
+
+## Quick start
+
+1. Open the folder containing the script you want to run in MATLAB.
+2. Set that folder as the Current Folder if needed.
+3. Run the script by name (without the `.m` extension).
+4. If the script reads or writes files, keep the data files in the same
+   directory and review the output before rerunning it.
+
 ## Contents
 
 ### Class notes
@@ -18,12 +31,28 @@ individually, and use the accompanying text files and PDFs where relevant.
   operators, conditionals, `switch`, loops, and logical indexing.
 - [`class3.m`](class_notes/class3.m) gives examples of user-defined functions
   and recursion.
+- [`class4.m`](class_notes/class4.m) provides additional practice with MATLAB
+  basics, plotting, and general problem-solving examples.
 - [`class5/class5.m`](class_notes/class5/class5.m) demonstrates text-file
   input/output, string processing, and randomizing records. It uses
   [`detail.txt`](class_notes/class5/detail.txt) as input and writes
   [`new.txt`](class_notes/class5/new.txt).
-- [`class6.m`](class_notes/class6.m) includes a small input function and
-  examples using structures.
+- [`class6.m`](class_notes/class6.m) has been updated with additional examples
+  of user input, structures, plotting, and MATLAB workspace basics.
+
+### Study playbooks
+
+[`playbooks/`](playbooks/) contains quick chapter-by-chapter review notes for
+key course topics:
+
+- [`c1.md`](playbooks/c1.md) summarizes the introductory concepts and
+  MATLAB basics covered in Chapter 1.
+- [`c2.md`](playbooks/c2.md) reviews arrays, logic, `if`/`switch` flow
+  control, and MATLAB command-line workflow.
+- [`c3.md`](playbooks/c3.md) focuses on functions, recursion, and structured
+  program design.
+- [`c4.md`](playbooks/c4.md) covers plotting, data types, strings, and file
+  handling.
 
 ### Labs
 
@@ -41,17 +70,19 @@ individually, and use the accompanying text files and PDFs where relevant.
 [`exam1_review/`](exam1_review/) includes [`exam1_review.pdf`](exam1_review/exam1_review.pdf)
 and several practice programs:
 
+- [`ex1.md`](exam1_review/ex1.md) introduces the first review set with
+  foundational programming and MATLAB questions.
 - [`ex2.m`](exam1_review/ex2.m) evaluates the Ackermann function recursively.
 - [`ex3.m`](exam1_review/ex3.m) calculates a compound-growth sequence and
   writes it to `file.txt`.
-- [`ex6.m`](exam1_review/ex6.m) checks a proposed matrix product by testing it
-  against a random vector.
-- [`ant_animate.m`](exam1_review/ant_animate.m) animates ants moving and
+- [`ex4-graph_generate.m`](exam1_review/ex4-graph_generate.m) generates points
+  and animates a path through them.
+- [`ex5-ant_animate.m`](exam1_review/ex5-ant_animate.m) animates ants moving and
   colliding along a line. It reads [`input_ex5.txt`](exam1_review/input_ex5.txt)
   and clears then periodically appends to
   [`output_ex5.txt`](exam1_review/output_ex5.txt).
-- [`graph_generate.m`](exam1_review/graph_generate.m) generates points and
-  animates a path through them.
+- [`ex6.m`](exam1_review/ex6.m) checks a proposed matrix product by testing it
+  against a random vector.
 
 ### Extra review-course problems
 
@@ -82,8 +113,8 @@ Many scripts use filenames relative to MATLAB's Current Folder, so run them
 from the same directory as their related data files. In particular:
 
 - `labs/l3/dfs.m` reads `map.txt`.
-- `exam1_review/ant_animate.m` reads `input_ex5.txt`, clears `output_ex5.txt`
-  at startup, then periodically appends to it.
+- `exam1_review/ex5-ant_animate.m` reads `input_ex5.txt`, clears
+  `output_ex5.txt` at startup, then periodically appends to it.
 - `extra_RC/extra_RC2/light_switch.m` and
   `three-body_problem.m` read `extra-rc-2-inputs.txt`.
 - `class_notes/class5/class5.m` reads `detail.txt` and replaces `new.txt`.
