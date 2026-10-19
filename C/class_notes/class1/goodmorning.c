@@ -1,9 +1,12 @@
 #include <stdio.h>
 #define COURSE "ENGR151"
+// compiler will replace all 'COURSE' with 'ENGR151' automatically
 #define POLITE
 #define RUDE
-
-// compiler will replace all 'COURSE' with 'ENGR151' automatically
+/*
+#define SPEAK(x) printf("good morning %s!\n",x)
+bad way to define function
+*/
 
 void polite () {
 // if polite is defined, then ...
