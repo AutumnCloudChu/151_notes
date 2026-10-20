@@ -19,7 +19,8 @@ function matrix=fill(matrix,num)
     end    
     for j=1:4
         current_matrix=sub_matrix{j};
-        current_matrix=fill(current_matrix,num+j);
+        current_matrix=fill(current_matrix,num+1);
+        num=num+(numel(matrix)/4-1)/3;
         sub_matrix{j}=current_matrix;
     end
     matrix=[sub_matrix{1},sub_matrix{3};sub_matrix{2},sub_matrix{4}];
