@@ -29,7 +29,7 @@ function part1()
     pattern=flipud(pattern);
     for i=1:4
         patterns{i+4}=rot90(pattern);
-        pattern=patterns{i};
+        pattern=patterns{i+4};
     end
     cnt=0;
     
