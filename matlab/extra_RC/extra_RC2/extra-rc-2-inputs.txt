@@ -89,7 +89,7 @@ pattern = [
     4 5 3;
     3 4 3;
 ];
-
+budget=200;
 
 
 [Threebody Problem]
