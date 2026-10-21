@@ -86,19 +86,29 @@ and several practice programs:
 
 ### Extra review-course problems
 
-[`extra_RC/`](extra_RC/) is divided into two problem sets:
+[`extra_RC/`](extra_RC/) contains two sets of recitation-course problems:
 
-- [`extra_RC1/`](extra_RC/extra_RC1/) contains
-  [`extra-rc-1.pdf`](extra_RC/extra_RC1/extra-rc-1.pdf) and MATLAB files for
-  string/numeric exercises. [`water.m`](extra_RC/extra_RC1/water.m) prompts
-  for stone heights and calculates trapped water; [`vines.m`](extra_RC/extra_RC1/vines.m)
-  processes a string representation of vines.
-- [`extra_RC2/`](extra_RC/extra_RC2/) contains
-  [`extra-rc-2.pdf`](extra_RC/extra_RC2/extra-rc-2.pdf), the supplied
+- [`extra_RC1/`](extra_RC/extra_RC1/) includes
+  [`extra-rc-1.pdf`](extra_RC/extra_RC1/extra-rc-1.pdf), the supplied
+  [`extra-rc-1-inputs.txt`](extra_RC/extra_RC1/extra-rc-1-inputs.txt), and
+  three MATLAB solutions:
+  [`problem1.m`](extra_RC/extra_RC1/problem1.m) processes number strings and
+  nested vine data;
+  [`problem2.m`](extra_RC/extra_RC1/problem2.m) fills a randomly punctured
+  square matrix recursively; and
+  [`problem3.m`](extra_RC/extra_RC1/problem3.m) calculates trapped water
+  between stone heights.
+- [`extra_RC2/`](extra_RC/extra_RC2/) includes
+  [`extra-rc-2.pdf`](extra_RC/extra_RC2/extra-rc-2.pdf),
   [`extra-rc-2-inputs.txt`](extra_RC/extra_RC2/extra-rc-2-inputs.txt), and
-  scripts including `light_switch.m` (light-switch interval operations) and
-  `three-body_problem.m` (a three-body animation). `problem2.m` is also
-  included.
+  three MATLAB solutions:
+  [`problem1-light_switch.m`](extra_RC/extra_RC2/problem1-light_switch.m)
+  applies light-switch interval operations;
+  [`problem2-contain_and_fill.m`](extra_RC/extra_RC2/problem2-contain_and_fill.m)
+  searches terrain for matching patterns and the largest area that fits a
+  concrete budget; and
+  [`problem3-three-body_problem.m`](extra_RC/extra_RC2/problem3-three-body_problem.m)
+  animates a three-body system.
 
 ## Running the scripts
 
@@ -115,8 +125,9 @@ from the same directory as their related data files. In particular:
 - `labs/l3/dfs.m` reads `map.txt`.
 - `exam1_review/ex5-ant_animate.m` reads `input_ex5.txt`, clears
   `output_ex5.txt` at startup, then periodically appends to it.
-- `extra_RC/extra_RC2/light_switch.m` and
-  `three-body_problem.m` read `extra-rc-2-inputs.txt`.
+- `extra_RC/extra_RC1/problem1.m` and `problem3.m` read
+  `extra-rc-1-inputs.txt`.
+- The scripts in `extra_RC/extra_RC2/` read `extra-rc-2-inputs.txt`.
 - `class_notes/class5/class5.m` reads `detail.txt` and replaces `new.txt`.
 - `exam1_review/ex3.m` creates or replaces `file.txt`.
 
