@@ -26,4 +26,5 @@ Character are encoded using the American Standard Codes for Information Intercha
 #include <stdio.h>
 int main(){
     printf("%d %f\n",7/3,7.0/3);
+    // %d is for int and %f is for double
 }
