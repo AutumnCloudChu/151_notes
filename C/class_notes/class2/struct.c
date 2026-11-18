@@ -16,7 +16,6 @@ int main () {
 }
 */
 
-
 #include <stdio.h>
 typedef struct person {
   char* name; int age;
