@@ -116,6 +116,8 @@ codegen/
 # Simulink cache files
 *.slxc
 
+*.json
+
 # Octave session info
 octave-workspace
 
