@@ -1,0 +1,1 @@
+gcc -o result ex2.c -O2 -Werror -Wall -Wextra -Wconversion -Wvla -Wpedantic -Wstrict-prototypes -Wno-unused-result -std=c11 -lm -fsanitize=address
