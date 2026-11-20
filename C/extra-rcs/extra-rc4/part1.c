@@ -1,155 +1,301 @@
 #include <stdio.h>
 #include <stdlib.h>
-#define MEMORY 100000
+
+#define LINE_MAX 512
 #define EXF exit(EXIT_FAILURE)
 
 typedef struct {
-    int chunks;
-    int *length;
-    int *design;
-    int design_len;
+    int chunks;      /* segments not placed yet                       */
+    int *full;       /* original length of every segment, never edits  */
+    int *length;     /* remaining length of every segment              */
+    int *design;     /* 1 = amber, -1 = wire, 0 = still undecided      */
+    int design_len;  /* cell design_len is a -1 sentinel               */
 } design;
 
-design read_file(FILE *fid){
-    char line[MEMORY];
-    int chunk = 0, offset = 0, idx = 0;
-    char ch = 0;
-    if (fgets(line, MEMORY, fid) == NULL){
+/* ---------- small helpers ---------- */
+
+static void *xalloc(void *ptr)
+{
+    if (ptr == NULL) {
+        fputs("Out of memory.\n", stderr);
         EXF;
     }
-    if (sscanf(line, "%d", &chunk) != 1){
-        EXF;
-    }
-    int *length = calloc((size_t) chunk, sizeof(int));
-    if (length == NULL){
-        EXF;
-    }
-    int *this_design = calloc((size_t) chunk, sizeof(int));
-    if (this_design == NULL){
-        EXF;
-    }
-    if (fgets(line, MEMORY, fid) == NULL){
-        EXF;
-    }
-    char *ptr = line;
-    while (sscanf(ptr, "%d%n", &length[idx], &offset) == 1){
-        idx++;
-        ptr+=offset;
-    }
-    if (fgets(line, MEMORY, fid) == NULL){
-        EXF;
-    }
-    ptr = line;
-    idx = 0;
-    offset = 0;
-    while (sscanf(ptr, "%c%n", &ch, &offset) == 1){
-        if (ch == 'o'){
-            this_design[idx] = 1;
-        } else if (ch == '-'){
-            this_design[idx] = -1;
-        } else {}
-        ptr += offset;
-        idx++;
-    }
-    fgets(line, MEMORY, fid);
-    design result = (design) {chunk, length, this_design, idx + 1};
-    return result;
+    return ptr;
 }
 
-int *copy(int *src, int len){
-    int *copied = calloc((size_t) len, sizeof(int));
-    if (copied == NULL){
-        EXF;
-    }
-    for (int i = 0; i < len; i++){
-        copied[i] = src[i];
-    }
-    return copied;
-}
-
-int is_fixed(design discussing){
-    int dot_exist = 0;
-    for (int i = 0; i < discussing.design_len; i++){
-        if (discussing.design[i] == 0){
-            dot_exist == 1;
-            break;
+/* Read one non blank line and strip CR/LF. Returns 0 at end of file. */
+static int read_line(FILE *fid, char *buf)
+{
+    while (fgets(buf, LINE_MAX, fid) != NULL) {
+        int n = 0;
+        while (buf[n] != '\0' && buf[n] != '\n' && buf[n] != '\r') {
+            n++;
+        }
+        buf[n] = '\0';
+        if (n > 0) {
+            return 1;
         }
     }
-    if (dot_exist == 0){
+    return 0;
+}
+
+/* Collect every non negative integer written on one line. */
+static int parse_ints(const char *s, int *out, int max)
+{
+    int n = 0;
+    while (*s != '\0') {
+        if (*s >= '0' && *s <= '9') {
+            int value = 0;
+            while (*s >= '0' && *s <= '9') {
+                value = value * 10 + (*s - '0');
+                s++;
+            }
+            if (n < max) {
+                out[n] = value;
+                n++;
+            }
+        } else {
+            s++;
+        }
+    }
+    return n;
+}
+
+/* 'o' -> 1, '-' -> -1, '.' -> 0 */
+static void parse_pattern(const char *s, int *out, int max)
+{
+    int n = 0;
+    while (*s != '\0' && n < max) {
+        if (*s == 'o') {
+            out[n] = 1;
+        } else if (*s == '-') {
+            out[n] = -1;
+        } else {
+            out[n] = 0;
+        }
+        n++;
+        s++;
+    }
+}
+
+/* ---------- design handling ---------- */
+
+static design read_design(FILE *fid)
+{
+    char buf[LINE_MAX];
+    int first[1];
+    design d;
+    int len = 0;
+
+    d.chunks = 0;
+    d.full = NULL;
+    d.length = NULL;
+    d.design = NULL;
+    d.design_len = 0;
+
+    /* line 1: how many segments */
+    if (read_line(fid, buf) == 0 || parse_ints(buf, first, 1) != 1) {
+        EXF;
+    }
+    d.chunks = first[0];
+    if (d.chunks < 1) {
+        EXF;
+    }
+
+    d.full = xalloc(calloc((size_t)d.chunks, sizeof *d.full));
+    d.length = xalloc(calloc((size_t)d.chunks, sizeof *d.length));
+
+    /* line 2: the length of every segment */
+    if (read_line(fid, buf) == 0 || parse_ints(buf, d.length, d.chunks) != d.chunks) {
+        EXF;
+    }
+    for (int i = 0; i < d.chunks; i++) {
+        if (d.length[i] < 1) {
+            EXF;
+        }
+        d.full[i] = d.length[i];
+    }
+
+    /* line 3: the pattern itself */
+    if (read_line(fid, buf) == 0) {
+        EXF;
+    }
+    while (buf[len] != '\0') {
+        len++;
+    }
+    if (len < 1) {
+        EXF;
+    }
+    d.design = xalloc(calloc((size_t)len + 1, sizeof *d.design));
+    parse_pattern(buf, d.design, len);
+    d.design[len] = -1;         /* sentinel: nothing to the right of the pattern */
+    d.design_len = len;
+
+    return d;
+}
+
+static design clone_design(const design *src)
+{
+    design d;
+
+    d.chunks = src->chunks;
+    d.design_len = src->design_len;
+    d.full = xalloc(malloc((size_t)src->chunks * sizeof *d.full));
+    d.length = xalloc(malloc((size_t)src->chunks * sizeof *d.length));
+    d.design = xalloc(malloc(((size_t)src->design_len + 1) * sizeof *d.design));
+
+    for (int i = 0; i < src->chunks; i++) {
+        d.full[i] = src->full[i];
+        d.length[i] = src->length[i];
+    }
+    for (int i = 0; i <= src->design_len; i++) {
+        d.design[i] = src->design[i];
+    }
+    return d;
+}
+
+static void free_design(design *d)
+{
+    free(d->full);
+    free(d->length);
+    free(d->design);
+    d->full = NULL;
+    d->length = NULL;
+    d->design = NULL;
+}
+
+/* ---------- legality ---------- */
+
+/* demo: 1 = try amber, -1 = try wire. This function only reads. */
+static int is_legal(const design *d, int demo)
+{
+    int p = d->design_len - 1;
+    int k = d->chunks - 1;
+    int right = 0;
+
+    if (p < 0 || d->chunks <= 0 || d->design[p] != 0) {
         return 0;
     }
-    return 1;
-}
+    right = d->design[p + 1];
 
-int is_legal(design discussing, int demo){
-    if (demo == 1){
-        discussing.design[discussing.design_len - 1] = 1;
-    } else {
-        discussing.design[discussing.design_len - 1] = -1;
+    if (demo == -1) {
+        /* a wire may not cut a run that has not filled its segment yet */
+        if (right == 1 && d->length[k] != 0) {
+            return 0;
+        }
+        return 1;
     }
 
+    if (right == 1) {
+        /* keep growing the run on the right */
+        return d->length[k] > 0;
+    }
+    if (d->length[k] == 0) {
+        /* the segment is complete, so a fresh one must be started */
+        return d->chunks >= 2;
+    }
+    /* a fresh segment has to be untouched, otherwise it was cut short */
+    return d->length[k] == d->full[k];
 }
 
-void count(design discussing, int *cnt){
-    if (is_fixed){
-        return;
-    }
-    int idx = discussing.design_len - 1;
-    while (discussing.design[idx] != 0){
-        if (discussing.design[idx] == -1){
-            idx--;
-            continue;
-        } else{
-            discussing.length[discussing.chunks - 1] --;
-            if (discussing.length[discussing.chunks - 1] == 0){
-                discussing.chunks--;
+/* ---------- counting ---------- */
+
+/* Owns d and releases it before returning. */
+static void count(design d, int *cnt)
+{
+    int idx = d.design_len - 1;
+
+    /* walk left over every cell that is already decided */
+    while (idx >= 0 && d.design[idx] != 0) {
+        if (d.design[idx] == -1) {
+            if (d.design[idx + 1] == 1 && d.length[d.chunks - 1] != 0) {
+                goto done;      /* a wire cutting an unfinished run */
+            }
+        } else {
+            if (d.design[idx + 1] != 1 && d.length[d.chunks - 1] == 0) {
+                d.chunks--;
+            }
+            if (d.chunks <= 0) {
+                goto done;      /* more amber than there are segments */
+            }
+            d.length[d.chunks - 1]--;
+            if (d.length[d.chunks - 1] < 0) {
+                goto done;      /* a run longer than its segment */
             }
         }
         idx--;
     }
-    discussing.design_len = idx + 1;
-    design brother1 = discussing;
-    design brother2 = discussing;
-    int *copy_design4bro1 = copy(discussing.design, discussing.design_len);
-    int *copy_design4bro2 = copy(discussing.design, discussing.design_len);
-    int *copy_length4bro1 = copy(discussing.length, discussing.chunks);
-    int *copy_length4bro2 = copy(discussing.length, discussing.chunks);
-    brother1.design = copy_design4bro1;
-    brother1.length = copy_length4bro1;
-    brother2.design = copy_design4bro2;
-    brother2.length = copy_length4bro2;
-    free(discussing.design);
-    free(discussing.length);
-    if (is_legal(brother1, 1)){
+    d.design_len = idx + 1;
+
+    if (d.chunks == 1 && d.length[0] == 0) {
+        /* every segment is placed, so no forced amber may be left behind */
+        for (int i = 0; i <= idx; i++) {
+            if (d.design[i] == 1) {
+                goto done;
+            }
+        }
         (*cnt)++;
-        count(brother1, cnt);
+        goto done;
     }
-    if (is_legal(brother2, 0)){
-        (*cnt)++;
-        count(brother2, cnt);
+    if (idx < 0) {
+        goto done;              /* cells ran out before the segments did */
     }
+
+    for (int demo = 1; demo >= -1; demo -= 2) {
+        if (is_legal(&d, demo) != 0) {
+            design branch = clone_design(&d);
+            branch.design[branch.design_len - 1] = demo;
+            count(branch, cnt);
+        }
+    }
+
+done:
+    free_design(&d);
 }
 
-int main(void){
+/* ---------- main ---------- */
+
+int main(int argc, char **argv)
+{
+    const char *path = "extra-rc-4-digital-notepad.txt";
+    FILE *fid = NULL;
+    char buf[LINE_MAX];
     int num = 0;
-    FILE *fid = fopen("extra-rc-4-electronic-calculator.txt", "r");
-    char line[MEMORY];
-    if (fgets(line, MEMORY, fid) == NULL){
-        exit(EXIT_FAILURE);
+    design *designs = NULL;
+    long long total = 0;
+
+    if (argc > 1) {
+        path = argv[1];
     }
-    if (sscanf(line, "%d", &num) != 1){
-        exit(EXIT_FAILURE);
+
+    fid = fopen(path, "r");
+    if (fid == NULL) {
+        perror(path);
+        return EXIT_FAILURE;
     }
-    if (fgets(line, MEMORY, fid) == NULL){
-        exit(EXIT_FAILURE);
+
+    if (read_line(fid, buf) == 0 || parse_ints(buf, &num, 1) != 1 || num < 1) {
+        EXF;
     }
-    design *designs = calloc((size_t) num, sizeof(design));
-    if (designs == NULL){
-        exit(EXIT_FAILURE);
-    }
-    for (int i = 0; i < num; i++){
-        designs[i] = read_file(fid);
+
+    designs = xalloc(calloc((size_t)num, sizeof *designs));
+    for (int i = 0; i < num; i++) {
+        designs[i] = read_design(fid);
     }
     (void)fclose(fid);
-    return 0;
+
+    for (int i = 0; i < num; i++) {
+        int cnt = 0;
+        design root = clone_design(&designs[i]);
+
+        count(root, &cnt);
+        printf("design %d: %d segments, %d cells -> %d possibilities\n",
+               i + 1, designs[i].chunks, designs[i].design_len, cnt);
+        total += cnt;
+        free_design(&designs[i]);
+    }
+    free(designs);
+
+    printf("total: %lld\n", total);
+    return EXIT_SUCCESS;
 }
