@@ -271,29 +271,6 @@ Always `cd` into the program directory before running it, or make sure the
 program is given or its relative paths point to the correct files. Preserve
 generated output files before rerunning a program that overwrites them.
 
-## C and MATLAB comparison
-
-The course also contains MATLAB examples in the [`matlab/`](../matlab/)
-directory. The [MATLAB README](../matlab/README.md) explains that material and
-how to run MATLAB scripts.
-
-The two languages have useful conceptual parallels:
-
-- C functions require declared return types and parameter types; MATLAB
-  functions commonly use dynamic types and separate files with matching names.
-- C arrays are fixed-size, contiguous memory objects in many use cases; MATLAB
-  arrays are more dynamic and provide built-in matrix operations.
-- C structures require a fixed field layout; MATLAB structures are more
-  dynamic.
-- C heap allocation requires `malloc` or `calloc` followed by `free`; MATLAB
-  manages memory automatically.
-- C passes large arrays as pointers to the caller's first element, while
-  MATLAB passes array values through copy-on-write semantics.
-- C uses `printf`, `fscanf`, `fprintf`, and `fopen` for console and file I/O;
-  MATLAB uses functions such as `fprintf`, `fileread`, and `fopen`.
-- C uses `0` for false and a nonzero value for true; MATLAB uses logical values
-  and treats nonzero values as true in many contexts.
-
 ## Common pitfalls
 
 - Initialize every pointer, especially before dereferencing it.
