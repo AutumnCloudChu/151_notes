@@ -6,9 +6,9 @@ void TestInput() {
   do {
     cout << "Enter a number (-1 to quit): ";
     if (!(cin >> x)) {
-      //cin.clear();
+      cin.clear();
       // first number decide at most how many chars are ignored
-      cin.ignore(1, '\n');
+      cin.ignore(1000, '\n');
       cout << "Wrong input, try again.\n";
     } else {
       if (x != -1)
