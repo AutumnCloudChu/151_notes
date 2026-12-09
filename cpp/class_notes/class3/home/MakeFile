@@ -1,0 +1,15 @@
+CC = g++ # compiler
+CFLAGS = -Wconversion -Wall -Wextra -Werror -pedantic # options
+LIBS = -lglut -lGL # libraries to use
+SRCS = main.cpp home.cpp figures.cpp  
+MAIN = home
+OBJS = $(SRCS:.cpp=.o) 
+.PHONY: clean # target not corresponding to real files
+all:    $(MAIN) # target all constructs the home
+	@echo Home successfully constructed
+$(MAIN):
+	$(CC) $(CFLAGS) -o $(MAIN) $(SRCS) $(LIBS)
+.cpp.o: # for each .cpp build a corresponding .o file
+	$(CC) $(CFLAGS) -c $<  -o $@
+clean: 
+	$(RM) *.o *~ $(MAIN)
