@@ -16,6 +16,8 @@ recitation-course problems.
   recitation exercises, and study playbooks.
 - [`cpp/`](cpp/) contains C++ class examples for overloading functions,
   formatted output, and checked input.
+- [`cpp/README.md`](cpp/README.md) documents the cpp examples, build commands,
+  recitation exercises, and study playbooks.
 
 ## C and C++ examples
 
@@ -42,12 +44,12 @@ g++ date.cpp -o date
 No repository-wide build or package setup is required. Choose the language and
 topic folder you need:
 
-- Follow the [C guide](C/README.md) for C build instructions and a detailed
-  index of examples.
 - Follow the [MATLAB guide](matlab/README.md) for MATLAB class notes, labs,
   review scripts, and relative-file usage.
-- Open a C++ source file under [`cpp/`](cpp/) directly and compile it with
-  G++; the examples are small standalone programs.
+- Follow the [C guide](C/README.md) for C build instructions and a detailed
+  index of examples.
+- Follow the [cpp guide](cpp/README.md) for cpp build instructions and a detailed
+  index of examples.
 
 Some examples prompt for input, read local data files, create output files,
 or display plots or graphics. Run MATLAB scripts from their containing folder,
