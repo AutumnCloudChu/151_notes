@@ -15,6 +15,7 @@ graph TB;
     Shape --> Circle
     Bus
 ```
+
 ## ex3
 ```mermaid
 graph TB;
@@ -24,4 +25,15 @@ graph TB;
     Ticket
     Bus
     Passenger
+```
+
+## ex5
+```mermaid
+graph TB;
+    Creature["Creature<br/>+ attack<br/>+ over<br/>+ injured<br/>- stamina"]
+    Gerb["Gerb<br/>"]
+    Human["Human<br/>+ injuried<br/>- escape_p"]
+    Fight["Fight<br/>- Human<br/>- Gerb"]
+    Creature-->Human
+    Creature-->Gerb
 ```

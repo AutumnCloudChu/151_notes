@@ -35,7 +35,7 @@ class Bus {
  public:
   Bus(size_t seats, int capacity): seats(seats), capacity(capacity) {}
   bool board(Passenger to_be_board);
-  void bus_go() const { std::cout << "* Bus full, now leaving...\n                Very very long journey\nVery very long journey\n"; }
+  void bus_go() const { std::cout << "* Bus full, now leaving...\n                Very very long journey\n* Bus arrived, please collect your luggages...\n"; }
   void drop();
   bool full();
  private:
