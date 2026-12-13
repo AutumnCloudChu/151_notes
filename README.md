@@ -10,12 +10,10 @@ recitation-course problems.
   supporting input files and PDF handouts.
 - [`matlab/README.md`](matlab/README.md) describes the available materials
   and gives instructions for running the scripts.
-- [`C/`](C/) contains C programming examples and class notes. The initial
-  programs are in [`C/class_notes/class1/`](C/class_notes/class1/)
+- [`C/`](C/) contains C class notes, extra RC, e2r and playbooks.
 - [`C/README.md`](C/README.md) documents the C examples, build commands,
   recitation exercises, and study playbooks.
-- [`cpp/`](cpp/) contains C++ class examples for overloading functions,
-  formatted output, and checked input.
+- [`cpp/`](cpp/) contains C++ class examples, e3r and playbooks.
 - [`cpp/README.md`](cpp/README.md) documents the cpp examples, build commands,
   recitation exercises, and study playbooks.
 
