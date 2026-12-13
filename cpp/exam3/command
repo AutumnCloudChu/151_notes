@@ -1,1 +1,1 @@
-g++ -O2 -Werror -Wall -Wextra -Wpedantic -Wno-unused-result -Wconversion -Wsign-conversion -Wvla -std=c++17 ex5.cpp -o result -lGL -lglut
+g++ -O2 -Werror -Wall -Wextra -Wpedantic -Wno-unused-result -Wconversion -Wsign-conversion -Wvla -std=c++17 ex4.cpp -o result -lGL -lglut
