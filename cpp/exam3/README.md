@@ -27,6 +27,21 @@ graph TB;
     Passenger
 ```
 
+## ex4
+```mermaid
+graph TB;
+    Shape["Shape<br/>+ move<br/>+ draw"]
+    Triangle["Triangle<br/>+ move<br/>+ draw"]
+    Trapezium["Trapezium<br/>+ move<br/>+ draw"]
+    Spacecraft["Spacecraft<br/>+ draw<br/>+ move<br/>- windows, legs, door, body, head, feets"]
+    Shape-->Triangle
+    Shape-->Trapezium
+    Trapezium-->Rectangle
+    Triangle-->Triangle90
+    Triangle-->Triangle60
+    Spacecraft
+```
+
 ## ex5
 ```mermaid
 graph TB;
